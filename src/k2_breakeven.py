@@ -35,7 +35,7 @@ def pct(x, q):
 
 
 def main(n_boot=10000):
-    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S*.csv"))])
+    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S[0-9]*.csv"))])
     ws = pd.read_csv(R / "extra" / "wsweep_all.csv")
     rows = []
     for c, j in J3:

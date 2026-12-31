@@ -21,7 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-The derived results in results/ and paper/ are computed from the dataset of Quesada et al.
+The derived results in results/, paper/ and paper_fusion/ are computed from the dataset of Quesada et al.
 (https://doi.org/10.5281/zenodo.11209324, licensed CC BY-SA 4.0) and are therefore shared
 under the same licence: Creative Commons Attribution-ShareAlike 4.0 International
 (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/).

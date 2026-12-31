@@ -103,7 +103,7 @@ def k3a_slope(df):
 
 
 if __name__ == "__main__":
-    df = pd.concat([pd.read_csv(p) for p in sorted((R / "k_checks").glob("S*.csv"))])
+    df = pd.concat([pd.read_csv(p) for p in sorted((R / "k_checks").glob("S[0-9]*.csv"))])
     out = R / "k_checks"
     pd.set_option("display.width", 220)
 
@@ -116,6 +116,11 @@ if __name__ == "__main__":
         rows += paired(df, (f"shift{S}", 200, 150), ("kin", 0, 150), "K4c_shift_vs_kin")
     k4 = finalize(rows)
     k4.to_csv(out / "K4_tests.csv", index=False)
+    # the 12 comparisons of the pre-specified linear test (one Holm family)
+    lin = []
+    for d in (0, 50, 100, 150):
+        lin += paired(df, ("fused", 200, d), ("kin", 0, d), "linear_test")
+    finalize(lin).to_csv(out / "linear_test.csv", index=False)
     print("=== K4 ===")
     print(k4[["family", "a", "b", "condition", "joint", "wins", "median", "ci_lo", "ci_hi", "p_holm", "pos"]]
           .round(4).to_string(index=False))

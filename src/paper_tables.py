@@ -38,7 +38,7 @@ T1 = """**Table 1.** Issues identified in the audit of the open dataset and how 
 |---|---|---|
 | MJ angular velocity units | Ratio to the numerical derivative of the angle 100.2–100.5 (r = 0.998); SJ ratio 1.0 | Multiplied by 100 (rad·sample⁻¹ at 100 Hz → rad·s⁻¹) |
 | MVC recordings | 0.00 % of power above 20 Hz in all 34 files (trial EMG: 63–96 %); consistent with a processed envelope | MVC normalisation not used; z-scoring with training statistics |
-| Wireless sensor dropouts | Runs of ≥ 20 identical raw samples in 1 491 of 3 230 trial–channel pairs (≈ 30 000 segments, mostly 10–20 ms, up to 7 s; 744 s in total); genuine EMG ≤ 2–3 identical consecutive samples | Online detection (≥ 20 identical samples), causal forward fill of features; a dropout within the preceding 200 ms in a median of 17 % of samples per participant and condition (range 1–78 %) |
+| Wireless sensor dropouts | Runs of ≥ 20 identical raw samples in 1 491 of 3 230 trial–channel pairs (≈ 30 000 segments, mostly 10–20 ms, up to 7 s; 744 s in total); runs of 15 samples (7.5 ms), probably single lost packets, were frequent and not detected | Online detection (≥ 20 identical samples), causal forward fill of features; a dropout within the preceding 200 ms in a median of 17 % of samples per participant and condition (range 1–78 %) |
 | Zero-phase kinematic filtering (very likely) | Preprint statement of bidirectional filtering; −293 dB/decade roll-off (two-pass simulation −294, one-pass −133); velocity leads SJ torque by a median of 65 ms | Targets used as provided; nominal kinematic delays interpreted with caution (filtering may bias both kinematic and EMG-based predictions) |
 | MJ elbow angle saturation | Plateau near 130° in some participants (≤ 4.7 % of samples) | Excluded in sensitivity analysis (median R² change ≤ 0.015) |
 """
@@ -72,10 +72,10 @@ def table2():
 
 def table3():
     idx = ["condition", "joint", "subject", "delay_ms"]
-    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S*.csv"))])
+    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S[0-9]*.csv"))])
     kin = sw[sw.kind == "kin"].set_index(idx).r2
     res = sw[(sw.kind == "fused") & (sw.W == 200)].set_index(idx).r2
-    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S*.csv"))])
+    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S[0-9]*.csv"))])
     lp = lf.pivot_table(index=idx, columns="arm", values="r2")
     lr = lf.pivot_table(index=idx, columns="arm", values="rmse_degs")
     lt = pd.read_csv(R / "latefusion" / "tests.csv")

@@ -8,7 +8,7 @@
 |---|---|---|
 | MJ angular velocity units | Ratio to the numerical derivative of the angle 100.2–100.5 (r = 0.998); SJ ratio 1.0 | Multiplied by 100 (rad·sample⁻¹ at 100 Hz → rad·s⁻¹) |
 | MVC recordings | 0.00 % of power above 20 Hz in all 34 files (trial EMG: 63–96 %); consistent with a processed envelope | MVC normalisation not used; z-scoring with training statistics |
-| Wireless sensor dropouts | Runs of ≥ 20 identical raw samples in 1 491 of 3 230 trial–channel pairs (≈ 30 000 segments, mostly 10–20 ms, up to 7 s; 744 s in total); genuine EMG ≤ 2–3 identical consecutive samples | Online detection (≥ 20 identical samples), causal forward fill of features; a dropout within the preceding 200 ms in a median of 17 % of samples per participant and condition (range 1–78 %) |
+| Wireless sensor dropouts | Runs of ≥ 20 identical raw samples in 1 491 of 3 230 trial–channel pairs (≈ 30 000 segments, mostly 10–20 ms, up to 7 s; 744 s in total); runs of 15 samples (7.5 ms), probably single lost packets, were frequent and not detected | Online detection (≥ 20 identical samples), causal forward fill of features; a dropout within the preceding 200 ms in a median of 17 % of samples per participant and condition (range 1–78 %) |
 | Zero-phase kinematic filtering (very likely) | Preprint statement of bidirectional filtering; −293 dB/decade roll-off (two-pass simulation −294, one-pass −133); velocity leads SJ torque by a median of 65 ms | Targets used as provided; nominal kinematic delays interpreted with caution (filtering may bias both kinematic and EMG-based predictions) |
 | MJ elbow angle saturation | Plateau near 130° in some participants (≤ 4.7 % of samples) | Excluded in sensitivity analysis (median R² change ≤ 0.015) |
 
@@ -29,13 +29,13 @@
 |---|---|---|---|---|---|---|---|
 | SJ elbow | 0 | 0.992 | 0.0000 [0.0000, +0.0001] (14/17, p_Holm 0.001) | 0.0000 [−0.0001, 0.0000] (2/17, p_Holm 0.033) | 0.0000 [0.0000, 0.0000] (9/17, p_Holm 1.000) | 3.5 → 3.5 | — |
 | SJ elbow | 50 | 0.965 | +0.0004 [+0.0001, +0.0006] (15/17, p_Holm 4.6·10⁻⁴) | +0.0003 [0.0000, +0.0008] (13/17, p_Holm 0.512) | +0.0010 [+0.0004, +0.0012] (14/17, p_Holm 0.084) | 7.4 → 7.3 | — |
-| SJ elbow | 100 | 0.898 | +0.0030 [+0.0009, +0.0045] (17/17, p_Holm 1.8·10⁻⁴) | +0.0071 [+0.0039, +0.0118] (17/17, p_Holm 5.5·10⁻⁴) | +0.0158 [+0.0141, +0.0208] (17/17, p_Holm 5.5·10⁻⁴) | 12.4 → 11.6 | L |
-| SJ elbow | 150 | 0.791 | +0.0166 [+0.0097, +0.0212] (17/17, p_Holm 1.8·10⁻⁴) | +0.0483 [+0.0290, +0.0533] (17/17, p_Holm 5.5·10⁻⁴) | +0.0905 [+0.0764, +0.0948] (17/17, p_Holm 5.5·10⁻⁴) | 17.6 → 13.6 | R, L |
+| SJ elbow | 100 | 0.898 | +0.0030 [+0.0009, +0.0045] (17/17, p_Holm 1.8·10⁻⁴) | +0.0071 [+0.0039, +0.0118] (17/17, p_Holm 5.5·10⁻⁴) | +0.0158 [+0.0141, +0.0207] (17/17, p_Holm 5.5·10⁻⁴) | 12.4 → 11.6 | L |
+| SJ elbow | 150 | 0.791 | +0.0166 [+0.0097, +0.0212] (17/17, p_Holm 1.8·10⁻⁴) | +0.0483 [+0.0290, +0.0533] (17/17, p_Holm 5.5·10⁻⁴) | +0.0904 [+0.0764, +0.0947] (17/17, p_Holm 5.5·10⁻⁴) | 17.6 → 13.6 | R, L |
 | MJ shoulder | 0 | 0.993 | 0.0000 [0.0000, 0.0000] (15/17, p_Holm 0.004) | −0.0001 [−0.0001, 0.0000] (5/17, p_Holm 1.000) | 0.0000 [−0.0001, +0.0001] (11/17, p_Holm 1.000) | 2.6 → 2.6 | — |
-| MJ shoulder | 50 | 0.969 | +0.0003 [+0.0002, +0.0006] (17/17, p_Holm 1.8·10⁻⁴) | +0.0001 [0.0000, +0.0011] (12/17, p_Holm 0.435) | +0.0011 [+0.0002, +0.0029] (14/17, p_Holm 0.020) | 5.5 → 5.4 | — |
+| MJ shoulder | 50 | 0.969 | +0.0003 [+0.0002, +0.0006] (17/17, p_Holm 1.8·10⁻⁴) | +0.0001 [0.0000, +0.0011] (12/17, p_Holm 0.435) | +0.0016 [+0.0002, +0.0029] (14/17, p_Holm 0.026) | 5.5 → 5.4 | — |
 | MJ shoulder | 100 | 0.911 | +0.0045 [+0.0027, +0.0069] (17/17, p_Holm 1.8·10⁻⁴) | +0.0053 [+0.0036, +0.0129] (17/17, p_Holm 5.5·10⁻⁴) | +0.0165 [+0.0109, +0.0201] (17/17, p_Holm 5.5·10⁻⁴) | 9.4 → 8.7 | L |
-| MJ shoulder | 150 | 0.814 | +0.0208 [+0.0161, +0.0261] (17/17, p_Holm 1.8·10⁻⁴) | +0.0367 [+0.0277, +0.0516] (17/17, p_Holm 5.5·10⁻⁴) | +0.0673 [+0.0556, +0.0730] (17/17, p_Holm 5.5·10⁻⁴) | 13.4 → 11.2 | R, L |
-| MJ elbow | 0 | 0.991 | +0.0001 [0.0000, +0.0001] (17/17, p_Holm 1.8·10⁻⁴) | −0.0001 [−0.0003, 0.0000] (2/17, p_Holm 0.106) | −0.0001 [−0.0004, 0.0000] (4/17, p_Holm 0.196) | 2.9 → 2.9 | — |
+| MJ shoulder | 150 | 0.814 | +0.0208 [+0.0161, +0.0261] (17/17, p_Holm 1.8·10⁻⁴) | +0.0367 [+0.0277, +0.0516] (17/17, p_Holm 5.5·10⁻⁴) | +0.0672 [+0.0559, +0.0719] (17/17, p_Holm 5.5·10⁻⁴) | 13.4 → 11.2 | R, L |
+| MJ elbow | 0 | 0.991 | +0.0001 [0.0000, +0.0001] (17/17, p_Holm 1.8·10⁻⁴) | −0.0001 [−0.0003, 0.0000] (2/17, p_Holm 0.106) | 0.0000 [−0.0004, 0.0000] (4/17, p_Holm 0.260) | 2.9 → 2.9 | — |
 | MJ elbow | 50 | 0.959 | +0.0006 [+0.0005, +0.0007] (17/17, p_Holm 1.8·10⁻⁴) | +0.0001 [−0.0010, +0.0013] (10/17, p_Holm 1.000) | +0.0010 [−0.0005, +0.0017] (11/17, p_Holm 1.000) | 6.3 → 6.3 | — |
-| MJ elbow | 100 | 0.882 | +0.0039 [+0.0025, +0.0050] (17/17, p_Holm 1.8·10⁻⁴) | +0.0043 [−0.0001, +0.0092] (12/17, p_Holm 0.062) | +0.0097 [+0.0040, +0.0175] (16/17, p_Holm 0.002) | 10.7 → 10.0 | — |
-| MJ elbow | 150 | 0.748 | +0.0133 [+0.0112, +0.0183] (17/17, p_Holm 1.8·10⁻⁴) | +0.0317 [+0.0247, +0.0396] (17/17, p_Holm 5.5·10⁻⁴) | +0.0563 [+0.0492, +0.0673] (17/17, p_Holm 5.5·10⁻⁴) | 15.5 → 13.2 | R, L |
+| MJ elbow | 100 | 0.882 | +0.0039 [+0.0025, +0.0050] (17/17, p_Holm 1.8·10⁻⁴) | +0.0043 [−0.0001, +0.0092] (12/17, p_Holm 0.062) | +0.0096 [+0.0040, +0.0175] (16/17, p_Holm 0.002) | 10.7 → 10.0 | — |
+| MJ elbow | 150 | 0.748 | +0.0133 [+0.0112, +0.0183] (17/17, p_Holm 1.8·10⁻⁴) | +0.0317 [+0.0247, +0.0396] (17/17, p_Holm 5.5·10⁻⁴) | +0.0564 [+0.0491, +0.0676] (17/17, p_Holm 5.5·10⁻⁴) | 15.5 → 13.2 | R, L |

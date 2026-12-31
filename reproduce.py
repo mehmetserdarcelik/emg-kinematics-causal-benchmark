@@ -1,10 +1,11 @@
-"""Reproduces the tables, figures and supplementary tables of the paper.
+"""Reproduces the tables, figures and supplementary tables of the article and of the earlier benchmark.
 
-  python reproduce.py          # from the included per-participant results (CPU, minutes; needs data/ for
-                               # Fig. 1 and Supplementary S1, see README)
+  python reproduce.py          # from the included per-participant results (CPU, minutes; needs the
+                               # data cache for Fig. 1 and Supplementary S1, see README)
   python reproduce.py --all    # full pipeline from the raw data (GPU, several days)
 """
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -38,6 +39,11 @@ CPU_HEAVY = [  # need data/ and the full prediction files of run_v2
     ["src/latefusion.py"],
     ["src/causal_kin_check.py"],
     ["src/window_dropout_check.py"],
+    ["src/delay_schedule.py"],
+    ["src/delay_schedule_robust.py", "tmp/robust"],
+    ["src/delay_schedule_extra.py", "tmp/extra"],
+    ["src/weight_spread.py"],
+    ["src/packet_loss_check.py"],
     ["src/filter_evidence.py"],
     ["src/timing.py"],
 ]
@@ -54,6 +60,9 @@ SUMMARY = [  # CPU, from the per-participant results in results/
     ["src/paper_tables.py"],
     ["src/paper_figures.py"],
     ["src/supplement.py"],
+    ["src/fusion_tables.py"],
+    ["src/fusion_figures.py"],
+    ["src/fusion_supplement.py"],
 ]
 
 
@@ -69,6 +78,9 @@ def run(step):
 
 if __name__ == "__main__":
     steps = DATA + TRAIN + CPU_HEAVY + SUMMARY if "--all" in sys.argv else SUMMARY
+    if "--all" in sys.argv:                      # generated intermediate files of an earlier run
+        for p in ("tmp", "results/delay_schedule/err"):
+            shutil.rmtree(ROOT / p, ignore_errors=True)
     for s in steps:
         run(s)
-    print("done: paper/tables.md, paper/figures/, paper/supplementary.md")
+    print("done: paper_fusion/ (article), paper/ (earlier benchmark)")

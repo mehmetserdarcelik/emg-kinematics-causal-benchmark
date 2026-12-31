@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below, together with the dataset of Quesada et al."
-title: "Code and derived results: When does surface EMG add value for decoding joint kinematics? An offline benchmark with causal EMG decoding on an open upper-limb exoskeleton dataset"
+title: "Code and derived results: Delay-aware fusion of surface EMG and kinematic feedback for upper-limb velocity prediction"
 type: software
 authors:
   - family-names: "Çelik"
     given-names: "Mehmet Serdar"
     affiliation: "Ondokuz Mayıs University"
     orcid: "https://orcid.org/0000-0003-2050-6378"
-version: "1.1.0"
+version: "2.0.0"
 doi: "10.5281/zenodo.23590654"
 identifiers:
   - type: doi
@@ -15,7 +15,7 @@ identifiers:
     description: "Concept DOI (all versions)"
   - type: doi
     value: "10.5281/zenodo.23690468"
-    description: "Version 1.1.0, used for the paper"
+    description: "Version 1.1.0 (earlier benchmark)"
 license: MIT
 repository-code: "https://github.com/mehmetserdarcelik/emg-kinematics-causal-benchmark"
 keywords:
@@ -24,6 +24,8 @@ keywords:
   - temporal convolutional network
   - exoskeleton
   - causal decoding
+  - sensor fusion
+  - feedback delay
 references:
   - type: dataset
     title: "A dataset for the investigation of upper limb torque prediction from EMG signals"

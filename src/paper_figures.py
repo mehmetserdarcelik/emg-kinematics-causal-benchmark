@@ -191,8 +191,8 @@ def fig3():
 def fig4():
     hb = pd.read_csv(R / "extra" / "cpu_horizon_baselines.csv")
     hz = pd.read_csv(R / "horizon" / "all_with_h0.csv")
-    kc = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks" / "S*.csv"))])
-    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S*.csv"))])
+    kc = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks" / "S[0-9]*.csv"))])
+    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S[0-9]*.csv"))])
     br = pd.read_csv(R / "k_checks" / "K2_breakeven_v2.csv")
     fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7))
     ax = axs[0]
@@ -211,7 +211,7 @@ def fig4():
     title(ax, "a  EMG vs persistence")
     ax = axs[1]
     kin = sw[sw.kind == "kin"].set_index(["condition", "joint", "subject", "delay_ms"]).r2
-    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S*.csv"))])
+    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S[0-9]*.csv"))])
     lp = lf.pivot_table(index=["condition", "joint", "subject", "delay_ms"], columns="arm", values="r2")
     for (c, j), lab, col in J3:
         x = lp.loc[(c, j)]

@@ -1,5 +1,6 @@
 """Supplementary material -> paper/supplementary.md. All tables are generated from results/ and cache/."""
 import glob
+import re
 import sys
 from pathlib import Path
 
@@ -83,20 +84,21 @@ def s1():
         d[f"{c} duration (s)"] = [round(float(dk[("sec", c)].get(s, 0)), 1) for s in SUBJECTS]
         d[f"{c} affected samples (%)"] = [round(float(aff[c].get(s, 0)), 1) for s in SUBJECTS]
     d["MJ elbow > 129.5° (%)"] = [round(float(sat.get(s, 0)), 1) for s in SUBJECTS]
+    cr = pd.read_csv(R / "extra" / "constant_runs.csv").set_index("length")
     musc = k.groupby(["cond", "muscle"]).sec.sum().sort_values(ascending=False).head(6).round(1).reset_index()
     txt = f"""# S1. Data audit
 
 All checks used the files of Zenodo record 11209324 (MD5 of the archive `ea2dd9d26ec61a5870b6455b8abe5918`). Each participant contributed ten SJ and ten MJ trials of ≈ 29.4 s; raw EMG (2 kHz) and kinematics/torque (100 Hz) had no missing values. In all 340 trials, the time stamps of both streams started at 0 and were uniformly spaced, every 20th EMG time stamp coincided with a kinematic time stamp (maximum difference < 10⁻¹⁴ s), the EMG contained exactly 20 additional samples (10 ms) at the end, which were discarded, and the angle, velocity, torque and filtered-EMG files shared one time base (`src/time_audit.py`).
 
-**S1.1 Velocity units.** For each trial, the provided angular velocity was regressed on the numerical derivative of the provided angle (central differences × 100 Hz). Ratio = slope of derivative on provided velocity (Table S1.1). The MJ ratios of ≈ 100 indicate rad·sample⁻¹ units; MJ velocities were multiplied by 100.
+**S1.1 Velocity units.** For each trial, the numerical derivative of the provided angle (central differences × 100 Hz) was regressed on the provided angular velocity, without an intercept; the slope is the ratio in Table S1.1. The MJ ratios of ≈ 100 indicate rad·sample⁻¹ units; MJ velocities were multiplied by 100.
 
 **Table S1.1.** Ratio between the numerical derivative of the angle and the provided velocity (all participants and trials).
 
 {md(v)}
 
-**S1.2 MVC recordings.** The share of spectral power above 20 Hz (Welch, 1024-sample segments) was computed for both MVC files of each participant and for SJ trials 0 and 5. MVC files: {pw.mvc.min():.2f}–{pw.mvc.max():.2f} % (all 34 files); trial EMG: {pw.trial.min():.0f}–{pw.trial.max():.0f} %. The MVC files have a positive mean and an autocorrelation ≈ 1 between successive samples, consistent with a processed envelope rather than raw EMG, so MVC normalisation was not used.
+**S1.2 MVC recordings.** The share of spectral power above 20 Hz (Welch, 1024-sample segments) was computed for both MVC files of each participant and for SJ trials 0 and 5. MVC files: {pw.mvc.min():.2f}–{pw.mvc.max():.2f} % (all 34 files); trial EMG: {pw.trial.min():.0f}–{pw.trial.max():.0f} % (participant medians). The MVC files have a positive mean and an autocorrelation ≈ 1 between successive samples, consistent with a processed envelope rather than raw EMG, so MVC normalisation was not used.
 
-**S1.3 Wireless sensor dropouts and S1.4 angle saturation.** A dropout was defined as a run of ≥ 20 identical raw samples (10 ms), the criterion of the online detector; runs of genuine EMG never exceeded 2–3 identical samples (amplitude resolution 0.1007). Over all analysed channels (SJ: 7 elbow muscles; MJ: 12 muscles), {k.n_runs.sum():,} segments were found in {len(k):,} of 3,230 trial–channel pairs, with a total duration of {k.sec.sum():.0f} s. Most segments were brief (10–20 ms), but {int((k.longest_s >= 1).sum())} trial–channel pairs contained segments of 1–{k.longest_s.max():.1f} s. Because every brief segment invalidates all feature windows that contain it, the fraction of affected samples is much larger than the dropout duration itself. Table S1.2 lists, per participant, the number of affected trial–channel pairs and segments, their total duration, the percentage of 100-Hz samples whose 200-ms feature window contained a dropout in any channel, and the percentage of MJ elbow samples above 129.5°. Channels with the longest total dropout duration: {", ".join(f"{r.muscle} ({r.cond}, {r.sec:.0f} s)" for r in musc.itertuples())}.
+**S1.3 Wireless sensor dropouts and S1.4 angle saturation.** A dropout was defined as a run of ≥ 20 identical raw samples (10 ms), the criterion of the online detector (amplitude resolution 0.1007). Constant runs clustered at lengths of 15, 29, 43 and 57 samples, that is 1 + 14k, which suggests that the last value was held while k packets of 14 samples were lost; only {int(cr.runs.loc[4:14].sum())} runs had 4–14 samples. The detector therefore marked the loss of two or more consecutive packets but not of single ones: {cr.runs[15]:,} runs of 15 samples (7.5 ms), in {cr.trial_channels[15]:,} trial–channel pairs, were not flagged. Over all analysed channels (SJ: 7 elbow muscles; MJ: 12 muscles), {k.n_runs.sum():,} segments were found in {len(k):,} of 3,230 trial–channel pairs, with a total duration of {k.sec.sum():.0f} s. Most segments were brief (10–20 ms), but {int((k.longest_s >= 1).sum())} trial–channel pairs contained segments of 1–{k.longest_s.max():.1f} s. Because every brief segment invalidates all feature windows that contain it, the fraction of affected samples is much larger than the dropout duration itself. Table S1.2 lists, per participant, the number of affected trial–channel pairs and segments, their total duration, the percentage of 100-Hz samples whose 200-ms feature window contained a dropout in any channel, and the percentage of MJ elbow samples above 129.5°. Channels with the longest total dropout duration: {", ".join(f"{r.muscle} ({r.cond}, {r.sec:.0f} s)" for r in musc.itertuples())}.
 
 **Table S1.2.** Dropouts and angle saturation per participant.
 
@@ -123,7 +125,7 @@ The source publication states a 4th-order, 3-Hz Butterworth low-pass filter for 
 1. **Statement in the first preprint.** The first bioRxiv version of the source study (posted 12 January 2024, Section II.D.2) states that "all filters were bidirectionally applied" [QuesadaBioRxiv2024v1]. The sentence appears in the EMG subsection; later versions restrict the statement to EMG and do not specify the direction for the kinematics.
 2. **Spectral roll-off.** Marker noise is approximately white at high frequency, so after filtering the spectrum follows |H|² for a single pass and |H|⁴ for a forward–backward pass. The slope of the median power spectral density (Welch, 512-sample DPSS window, NW = 8) of the differenced SJ elbow angle (170 trials) was compared with 200 simulated white-noise signals filtered once or forward–backward with the stated filter (Table S2.1).
 3. **Phase relative to the torque.** In SJ, the reference torque is dominated by the viscous interaction torque measured by the F/T sensor. Its spectrum is broadband (slope {tr[0]} to {tr[1]} dB/decade between 10 and 40 Hz across participants, compared with {f0(sl["diff2_20_40"][2])} dB/decade for the twice-differenced angle), indicating that it was not low-pass filtered at 3 Hz. A causal 3-Hz filter would delay the velocity by ≈ 140–146 ms (group delay at 0.3–1 Hz). Instead, the peak of the cross-correlation between the provided velocity and the torque (±300 ms) showed the velocity *leading* the torque by a median of {abs(g("velocity_minus_torque_lag_ms_median")):.0f} ms (participant medians {lr[1].lstrip("−")}–{lr[0].lstrip("−")} ms; 17/17 participants). Because the torque also contains terms computed from the provided kinematics, this test is not fully independent of them; however, in SJ the torque is dominated by the measured interaction torque. After an additional causal 3-Hz pass, the velocity lagged the torque by a median of {g("lag_after_extra_causal_pass_ms_median"):.0f} ms, confirming the sensitivity of the test.
-4. **Practice of the same laboratory.** Another study from the same group with the same exoskeleton explicitly filters position data with a zero-phase Butterworth filter [Verdel2023].
+4. **Practice of the same laboratory.** Another study from the same group with the same ABLE exoskeleton filtered the motion-capture position of the exoskeleton end effector, and the interaction force, with a zero-phase, fifth-order, 5-Hz low-pass Butterworth filter [Verdel2023]; the kinematics of the present dataset were also obtained from motion capture [QuesadaIJRR2026].
 
 **Table S2.1.** Spectral slope (dB/decade) of the differenced angle signal.
 
@@ -344,7 +346,7 @@ def s6():
     h = lab(h.drop(columns="model"))
     h = h[["Target", "Model"] + [c for c in h.columns if isinstance(c, (int, np.integer))]]
     h.columns = [f"Δ={c}" if isinstance(c, (int, np.integer)) else c for c in h.columns]
-    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S*.csv"))])
+    sw = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "k_checks_sweep" / "S[0-9]*.csv"))])
     idx = ["condition", "joint", "subject", "delay_ms"]
     kin = sw[sw.kind == "kin"].set_index(idx).r2
     rows = []
@@ -371,7 +373,7 @@ def s6():
         "horizon_ms": "Δ (ms)", "delay_ms": "d (ms)", "kin": "Kinematics-only TCN R²", "emgkin": "EMG + kinematics TCN R²",
         "median_diff": "Median ΔR²", "wins": "Positive (n/17)", "p_holm": "p_Holm"})
     ef["p_Holm"] = ef["p_Holm"].map(lambda p: f"{p:.2g}")
-    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S*.csv"))])
+    lf = pd.concat([pd.read_csv(p) for p in glob.glob(str(R / "latefusion" / "S[0-9]*.csv"))])
     lp = lf.pivot_table(index=["condition", "joint", "delay_ms", "subject"], columns="arm", values="r2")
     rows = []
     for (c, j, d), x in lp.groupby(level=[0, 1, 2]):
@@ -455,10 +457,25 @@ def s6():
 """
 
 
+REFS = {
+    "DeLuca2010": "De Luca CJ, Gilmore LD, Kuznetsov M, Roy SH (2010) Filtering the surface EMG signal: movement artifact and baseline noise contamination. J Biomech 43:1573-1579. https://doi.org/10.1016/j.jbiomech.2010.01.027",
+    "Loshchilov2017": "Loshchilov I, Hutter F (2019) Decoupled weight decay regularization. In: International Conference on Learning Representations (ICLR 2019). https://doi.org/10.48550/arXiv.1711.05101",
+    "QuesadaBioRxiv2024v1": "Quesada L, Verdel D, Bruneau O, Berret B, Amorim M-A, Vignais N (2024) EMG-to-torque models for exoskeleton assistance: a framework for the evaluation of in situ calibration. bioRxiv, version 1, posted 12 January 2024. https://doi.org/10.1101/2024.01.11.575155",
+    "QuesadaIJRR2026": "Quesada L, Verdel D, Bruneau O, Berret B, Amorim M-A, Vignais N (2026) EMG-to-torque models for exoskeleton assistance: a framework for the evaluation of in situ calibration. Int J Robot Res 45:1948-1967. https://doi.org/10.1177/02783649251414884",
+    "Verdel2023": "Verdel D, Bruneau O, Sahm G, Vignais N, Berret B (2023) The value of time in the invigoration of human movements when interacting with a robotic exoskeleton. Sci Adv 9:eadh9533. https://doi.org/10.1126/sciadv.adh9533",
+}
+
+
+def references(txt):
+    """Reference list for the keys cited in txt."""
+    keys = sorted(set(re.findall(r"\[([A-Z][A-Za-z]+\d{4}[a-z0-9]*)\]", txt)))
+    return "\n\n# References\n\n" + "\n".join(f"- [{k}] {REFS[k]}" for k in keys) + "\n"
+
+
 if __name__ == "__main__":
     head = ("# Supplementary material\n\n> Generated by src/supplement.py from the files in results/ and cache/. "
             "Participants: n = 17. Targets: q, angle; q̇, velocity.\n\n")
     txt = head + "\n\n".join([s1(), s2(), S3, s4(), s5(), s6()])
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(txt, encoding="utf-8")
+    OUT.write_text(txt.rstrip() + references(txt), encoding="utf-8")
     print(len(txt.split()), "words")

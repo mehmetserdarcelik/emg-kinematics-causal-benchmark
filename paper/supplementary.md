@@ -6,7 +6,7 @@
 
 All checks used the files of Zenodo record 11209324 (MD5 of the archive `ea2dd9d26ec61a5870b6455b8abe5918`). Each participant contributed ten SJ and ten MJ trials of ≈ 29.4 s; raw EMG (2 kHz) and kinematics/torque (100 Hz) had no missing values. In all 340 trials, the time stamps of both streams started at 0 and were uniformly spaced, every 20th EMG time stamp coincided with a kinematic time stamp (maximum difference < 10⁻¹⁴ s), the EMG contained exactly 20 additional samples (10 ms) at the end, which were discarded, and the angle, velocity, torque and filtered-EMG files shared one time base (`src/time_audit.py`).
 
-**S1.1 Velocity units.** For each trial, the provided angular velocity was regressed on the numerical derivative of the provided angle (central differences × 100 Hz). Ratio = slope of derivative on provided velocity (Table S1.1). The MJ ratios of ≈ 100 indicate rad·sample⁻¹ units; MJ velocities were multiplied by 100.
+**S1.1 Velocity units.** For each trial, the numerical derivative of the provided angle (central differences × 100 Hz) was regressed on the provided angular velocity, without an intercept; the slope is the ratio in Table S1.1. The MJ ratios of ≈ 100 indicate rad·sample⁻¹ units; MJ velocities were multiplied by 100.
 
 **Table S1.1.** Ratio between the numerical derivative of the angle and the provided velocity (all participants and trials).
 
@@ -16,9 +16,9 @@ All checks used the files of Zenodo record 11209324 (MD5 of the archive `ea2dd9d
 | MJ elbow (as provided)    |     100.084 |        100.328 |     100.902 |      0.998 |
 | MJ shoulder (as provided) |     100.048 |        100.175 |     100.691 |      0.999 |
 
-**S1.2 MVC recordings.** The share of spectral power above 20 Hz (Welch, 1024-sample segments) was computed for both MVC files of each participant and for SJ trials 0 and 5. MVC files: 0.00–0.00 % (all 34 files); trial EMG: 63–96 %. The MVC files have a positive mean and an autocorrelation ≈ 1 between successive samples, consistent with a processed envelope rather than raw EMG, so MVC normalisation was not used.
+**S1.2 MVC recordings.** The share of spectral power above 20 Hz (Welch, 1024-sample segments) was computed for both MVC files of each participant and for SJ trials 0 and 5. MVC files: 0.00–0.00 % (all 34 files); trial EMG: 63–96 % (participant medians). The MVC files have a positive mean and an autocorrelation ≈ 1 between successive samples, consistent with a processed envelope rather than raw EMG, so MVC normalisation was not used.
 
-**S1.3 Wireless sensor dropouts and S1.4 angle saturation.** A dropout was defined as a run of ≥ 20 identical raw samples (10 ms), the criterion of the online detector; runs of genuine EMG never exceeded 2–3 identical samples (amplitude resolution 0.1007). Over all analysed channels (SJ: 7 elbow muscles; MJ: 12 muscles), 29,973 segments were found in 1,491 of 3,230 trial–channel pairs, with a total duration of 744 s. Most segments were brief (10–20 ms), but 10 trial–channel pairs contained segments of 1–7.1 s. Because every brief segment invalidates all feature windows that contain it, the fraction of affected samples is much larger than the dropout duration itself. Table S1.2 lists, per participant, the number of affected trial–channel pairs and segments, their total duration, the percentage of 100-Hz samples whose 200-ms feature window contained a dropout in any channel, and the percentage of MJ elbow samples above 129.5°. Channels with the longest total dropout duration: TRIMed (SJ, 154 s), TRILong (SJ, 105 s), TRILat (SJ, 98 s), DELTAnt (MJ, 85 s), PECT (MJ, 59 s), TRIMed (MJ, 59 s).
+**S1.3 Wireless sensor dropouts and S1.4 angle saturation.** A dropout was defined as a run of ≥ 20 identical raw samples (10 ms), the criterion of the online detector (amplitude resolution 0.1007). Constant runs clustered at lengths of 15, 29, 43 and 57 samples, that is 1 + 14k, which suggests that the last value was held while k packets of 14 samples were lost; only 197 runs had 4–14 samples. The detector therefore marked the loss of two or more consecutive packets but not of single ones: 231,177 runs of 15 samples (7.5 ms), in 2,644 trial–channel pairs, were not flagged. Over all analysed channels (SJ: 7 elbow muscles; MJ: 12 muscles), 29,973 segments were found in 1,491 of 3,230 trial–channel pairs, with a total duration of 744 s. Most segments were brief (10–20 ms), but 10 trial–channel pairs contained segments of 1–7.1 s. Because every brief segment invalidates all feature windows that contain it, the fraction of affected samples is much larger than the dropout duration itself. Table S1.2 lists, per participant, the number of affected trial–channel pairs and segments, their total duration, the percentage of 100-Hz samples whose 200-ms feature window contained a dropout in any channel, and the percentage of MJ elbow samples above 129.5°. Channels with the longest total dropout duration: TRIMed (SJ, 154 s), TRILong (SJ, 105 s), TRILat (SJ, 98 s), DELTAnt (MJ, 85 s), PECT (MJ, 59 s), TRIMed (MJ, 59 s).
 
 **Table S1.2.** Dropouts and angle saturation per participant.
 
@@ -50,7 +50,7 @@ The source publication states a 4th-order, 3-Hz Butterworth low-pass filter for 
 1. **Statement in the first preprint.** The first bioRxiv version of the source study (posted 12 January 2024, Section II.D.2) states that "all filters were bidirectionally applied" [QuesadaBioRxiv2024v1]. The sentence appears in the EMG subsection; later versions restrict the statement to EMG and do not specify the direction for the kinematics.
 2. **Spectral roll-off.** Marker noise is approximately white at high frequency, so after filtering the spectrum follows |H|² for a single pass and |H|⁴ for a forward–backward pass. The slope of the median power spectral density (Welch, 512-sample DPSS window, NW = 8) of the differenced SJ elbow angle (170 trials) was compared with 200 simulated white-noise signals filtered once or forward–backward with the stated filter (Table S2.1).
 3. **Phase relative to the torque.** In SJ, the reference torque is dominated by the viscous interaction torque measured by the F/T sensor. Its spectrum is broadband (slope −45 to −10 dB/decade between 10 and 40 Hz across participants, compared with −293 dB/decade for the twice-differenced angle), indicating that it was not low-pass filtered at 3 Hz. A causal 3-Hz filter would delay the velocity by ≈ 140–146 ms (group delay at 0.3–1 Hz). Instead, the peak of the cross-correlation between the provided velocity and the torque (±300 ms) showed the velocity *leading* the torque by a median of 65 ms (participant medians 40–90 ms; 17/17 participants). Because the torque also contains terms computed from the provided kinematics, this test is not fully independent of them; however, in SJ the torque is dominated by the measured interaction torque. After an additional causal 3-Hz pass, the velocity lagged the torque by a median of 80 ms, confirming the sensitivity of the test.
-4. **Practice of the same laboratory.** Another study from the same group with the same exoskeleton explicitly filters position data with a zero-phase Butterworth filter [Verdel2023].
+4. **Practice of the same laboratory.** Another study from the same group with the same ABLE exoskeleton filtered the motion-capture position of the exoskeleton end effector, and the interaction force, with a zero-phase, fifth-order, 5-Hz low-pass Butterworth filter [Verdel2023]; the kinematics of the present dataset were also obtained from motion capture [QuesadaIJRR2026].
 
 **Table S2.1.** Spectral slope (dB/decade) of the differenced angle signal.
 
@@ -256,40 +256,40 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 
 |   Δ (ms) | Target               |   W=25 |   W=50 |   W=75 |   W=100 |   W=150 |   W=200 |   W=250 |
 |---------:|:---------------------|-------:|-------:|-------:|--------:|--------:|--------:|--------:|
-|        0 | MJ elbow angle       |  0.83  |  0.827 |  0.832 |   0.828 |   0.817 |   0.815 |   0.806 |
+|        0 | MJ elbow angle       |  0.831 |  0.827 |  0.832 |   0.828 |   0.817 |   0.815 |   0.806 |
 |        0 | MJ elbow velocity    |  0.811 |  0.804 |  0.79  |   0.786 |   0.772 |   0.754 |   0.737 |
-|        0 | MJ shoulder angle    |  0.929 |  0.931 |  0.929 |   0.928 |   0.923 |   0.921 |   0.918 |
+|        0 | MJ shoulder angle    |  0.929 |  0.931 |  0.928 |   0.928 |   0.923 |   0.921 |   0.918 |
 |        0 | MJ shoulder velocity |  0.878 |  0.876 |  0.873 |   0.868 |   0.86  |   0.846 |   0.838 |
-|        0 | SJ elbow angle       |  0.945 |  0.941 |  0.938 |   0.936 |   0.93  |   0.929 |   0.924 |
-|        0 | SJ elbow velocity    |  0.955 |  0.951 |  0.949 |   0.945 |   0.939 |   0.932 |   0.924 |
+|        0 | SJ elbow angle       |  0.944 |  0.941 |  0.938 |   0.936 |   0.93  |   0.929 |   0.924 |
+|        0 | SJ elbow velocity    |  0.954 |  0.951 |  0.949 |   0.945 |   0.939 |   0.932 |   0.924 |
 |      100 | MJ elbow angle       |  0.816 |  0.821 |  0.811 |   0.808 |   0.803 |   0.803 |   0.8   |
-|      100 | MJ elbow velocity    |  0.73  |  0.715 |  0.699 |   0.68  |   0.658 |   0.64  |   0.612 |
-|      100 | MJ shoulder angle    |  0.932 |  0.933 |  0.928 |   0.926 |   0.922 |   0.919 |   0.914 |
-|      100 | MJ shoulder velocity |  0.834 |  0.827 |  0.818 |   0.807 |   0.785 |   0.763 |   0.742 |
-|      100 | SJ elbow angle       |  0.941 |  0.937 |  0.935 |   0.931 |   0.927 |   0.926 |   0.92  |
+|      100 | MJ elbow velocity    |  0.73  |  0.715 |  0.698 |   0.68  |   0.658 |   0.64  |   0.612 |
+|      100 | MJ shoulder angle    |  0.931 |  0.933 |  0.928 |   0.926 |   0.922 |   0.919 |   0.914 |
+|      100 | MJ shoulder velocity |  0.834 |  0.827 |  0.817 |   0.807 |   0.785 |   0.763 |   0.742 |
+|      100 | SJ elbow angle       |  0.941 |  0.937 |  0.934 |   0.931 |   0.927 |   0.926 |   0.92  |
 |      100 | SJ elbow velocity    |  0.879 |  0.869 |  0.86  |   0.852 |   0.829 |   0.811 |   0.79  |
 
 **Table S5.2.** Ridge delayed-feedback analysis as a function of W: EMG-only ridge R² for q̇(t + 100 ms), median gain from residual fusion at d = 50, 100 and 150 ms, interpolated delay at which the gain reaches 0.01 (d₀.₀₁), and number of participants with a positive gain at d = 150 ms.
 
 | Target      |   W |   EMG-only R² (ridge) |   ΔR² d=50 |   ΔR² d=100 |   ΔR² d=150 |   d₀.₀₁ (ms) |   Positive at d=150 (n/17) |
 |:------------|----:|----------------------:|-----------:|------------:|------------:|-------------:|---------------------------:|
-| SJ elbow    |  25 |                0.8207 |     0.0009 |      0.007  |      0.0361 |      108.16  |                         17 |
+| SJ elbow    |  25 |                0.82   |     0.0009 |      0.007  |      0.036  |      108.164 |                         17 |
 | SJ elbow    |  50 |                0.8272 |     0.0008 |      0.0061 |      0.0348 |      113.113 |                         17 |
-| SJ elbow    |  75 |                0.8233 |     0.0007 |      0.0058 |      0.0326 |      116.717 |                         17 |
+| SJ elbow    |  75 |                0.8227 |     0.0007 |      0.0055 |      0.0325 |      116.587 |                         17 |
 | SJ elbow    | 100 |                0.8223 |     0.0007 |      0.0049 |      0.0302 |      117.612 |                         17 |
 | SJ elbow    | 150 |                0.8103 |     0.0005 |      0.0026 |      0.0207 |      132.475 |                         17 |
 | SJ elbow    | 200 |                0.7907 |     0.0004 |      0.003  |      0.0166 |      137.042 |                         17 |
 | SJ elbow    | 250 |                0.7752 |     0.0003 |      0.0028 |      0.0187 |      131.109 |                         17 |
-| MJ shoulder |  25 |                0.7512 |     0.0013 |      0.0092 |      0.0369 |      102.109 |                         17 |
+| MJ shoulder |  25 |                0.7489 |     0.0014 |      0.0092 |      0.0369 |      102.101 |                         17 |
 | MJ shoulder |  50 |                0.7584 |     0.0012 |      0.0087 |      0.0376 |      103.3   |                         17 |
-| MJ shoulder |  75 |                0.7527 |     0.0008 |      0.0078 |      0.0351 |      105.961 |                         17 |
+| MJ shoulder |  75 |                0.7522 |     0.0008 |      0.0077 |      0.0349 |      106.262 |                         17 |
 | MJ shoulder | 100 |                0.7491 |     0.0006 |      0.0068 |      0.0334 |      108.793 |                         17 |
 | MJ shoulder | 150 |                0.7419 |     0.0005 |      0.0048 |      0.0253 |      121.95  |                         17 |
 | MJ shoulder | 200 |                0.7292 |     0.0003 |      0.0045 |      0.0208 |      128.561 |                         17 |
 | MJ shoulder | 250 |                0.7138 |     0.0002 |      0.0029 |      0.0194 |      132.847 |                         17 |
-| MJ elbow    |  25 |                0.6462 |     0.0009 |      0.0061 |      0.0321 |      112.906 |                         17 |
+| MJ elbow    |  25 |                0.6462 |     0.0009 |      0.0061 |      0.0318 |      113.032 |                         17 |
 | MJ elbow    |  50 |                0.6562 |     0.0008 |      0.0053 |      0.0295 |      115.373 |                         17 |
-| MJ elbow    |  75 |                0.648  |     0.0007 |      0.0046 |      0.0267 |      121.37  |                         17 |
+| MJ elbow    |  75 |                0.6477 |     0.0007 |      0.0046 |      0.0265 |      121.924 |                         17 |
 | MJ elbow    | 100 |                0.6393 |     0.0007 |      0.0039 |      0.0234 |      126.219 |                         17 |
 | MJ elbow    | 150 |                0.6204 |     0.0007 |      0.0033 |      0.0162 |      136.555 |                         17 |
 | MJ elbow    | 200 |                0.6047 |     0.0006 |      0.0039 |      0.0133 |      136.577 |                         17 |
@@ -324,23 +324,23 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 
 | Target               |   Median gain, all 17 |   Spearman ρ (gain vs burden) |   Median gain, 8 lowest-dropout | Positive, 8 lowest-dropout   |   Max burden in subgroup (%) |
 |:---------------------|----------------------:|------------------------------:|--------------------------------:|:-----------------------------|-----------------------------:|
-| SJ elbow angle       |                 0.013 |                         0.672 |                           0.009 | 8/8                          |                       11.149 |
-| SJ elbow velocity    |                 0.024 |                         0.699 |                           0.021 | 8/8                          |                       11.149 |
-| MJ shoulder angle    |                 0.01  |                         0.458 |                           0.008 | 8/8                          |                       15.754 |
-| MJ shoulder velocity |                 0.035 |                         0.728 |                           0.024 | 8/8                          |                       15.754 |
-| MJ elbow angle       |                 0.021 |                         0.409 |                           0.015 | 7/8                          |                       15.754 |
-| MJ elbow velocity    |                 0.041 |                         0.485 |                           0.031 | 8/8                          |                       15.754 |
+| SJ elbow angle       |                 0.013 |                         0.642 |                           0.008 | 8/8                          |                       11.149 |
+| SJ elbow velocity    |                 0.024 |                         0.706 |                           0.021 | 8/8                          |                       11.149 |
+| MJ shoulder angle    |                 0.009 |                         0.456 |                           0.007 | 8/8                          |                       15.754 |
+| MJ shoulder velocity |                 0.034 |                         0.706 |                           0.024 | 8/8                          |                       15.754 |
+| MJ elbow angle       |                 0.021 |                         0.375 |                           0.015 | 7/8                          |                       15.754 |
+| MJ elbow velocity    |                 0.041 |                         0.478 |                           0.031 | 8/8                          |                       15.754 |
 
 **Table S5.6.** Break-even latency d* (q̇, Δ = 100 ms; kinematics-only ridge baseline) for all windows and both EMG-only models. 95 % CIs from 10 000 participant-level bootstrap resamples, including resamples without a crossing within 160 ms ("> 160"). Rows "EMG-TCN, common samples" (W = 25, 50 and 200 ms; the estimates reported in the main text and Fig. 4c) use the late-fusion kinematics-only ridge and EMG-only TCNs, both evaluated on the same samples (t ≥ d) at every delay; their EMG-only R² is given at d = 150 ms. In the other rows, which cover all windows, the kinematics-only R² at delay d is evaluated on t ≥ d whereas the EMG-only R² uses all samples; their d* is 1–3 ms longer.
 
 | Target      | EMG-only model          |   W |   EMG-only R² | d* (ms)   | CI low   | CI high   |   Resamples > 160 ms |
 |:------------|:------------------------|----:|--------------:|:----------|:---------|:----------|---------------------:|
-| SJ elbow    | EMG-TCN                 |  25 |         0.879 | 109.557   | 105.671  | 120.346   |                0     |
-| SJ elbow    | EMG-ridge               |  25 |         0.821 | 137.187   | 131.122  | 146.131   |                0     |
+| SJ elbow    | EMG-TCN                 |  25 |         0.879 | 109.878   | 105.832  | 120.657   |                0     |
+| SJ elbow    | EMG-ridge               |  25 |         0.82  | 137.528   | 131.289  | 146.469   |                0     |
 | SJ elbow    | EMG-TCN                 |  50 |         0.869 | 114.738   | 112.369  | 124.740   |                0     |
 | SJ elbow    | EMG-ridge               |  50 |         0.827 | 134.264   | 129.439  | 144.634   |                0     |
-| SJ elbow    | EMG-TCN                 |  75 |         0.86  | 119.291   | 116.726  | 129.616   |                0     |
-| SJ elbow    | EMG-ridge               |  75 |         0.823 | 136.020   | 132.325  | 147.928   |                0     |
+| SJ elbow    | EMG-TCN                 |  75 |         0.86  | 119.441   | 116.993  | 129.866   |                0     |
+| SJ elbow    | EMG-ridge               |  75 |         0.823 | 136.288   | 132.500  | 148.122   |                0     |
 | SJ elbow    | EMG-TCN                 | 100 |         0.852 | 123.181   | 120.983  | 132.430   |                0     |
 | SJ elbow    | EMG-ridge               | 100 |         0.822 | 136.458   | 133.091  | 148.661   |                0     |
 | SJ elbow    | EMG-TCN                 | 150 |         0.829 | 133.621   | 128.782  | 144.131   |                0     |
@@ -349,12 +349,12 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 | SJ elbow    | EMG-ridge               | 200 |         0.791 | 149.978   | 145.672  | > 160     |                0.048 |
 | SJ elbow    | EMG-TCN                 | 250 |         0.79  | 150.353   | 146.241  | > 160     |                0.031 |
 | SJ elbow    | EMG-ridge               | 250 |         0.775 | 156.269   | 151.222  | > 160     |                0.229 |
-| MJ shoulder | EMG-TCN                 |  25 |         0.834 | 140.582   | 132.790  | 152.587   |                0     |
-| MJ shoulder | EMG-ridge               |  25 |         0.751 | > 160     | > 160    | > 160     |                0.999 |
+| MJ shoulder | EMG-TCN                 |  25 |         0.834 | 140.809   | 133.095  | 152.493   |                0     |
+| MJ shoulder | EMG-ridge               |  25 |         0.749 | > 160     | > 160    | > 160     |                0.999 |
 | MJ shoulder | EMG-TCN                 |  50 |         0.827 | 143.901   | 137.690  | 157.596   |                0.02  |
 | MJ shoulder | EMG-ridge               |  50 |         0.758 | > 160     | > 160    | > 160     |                0.986 |
-| MJ shoulder | EMG-TCN                 |  75 |         0.818 | 148.361   | 141.739  | > 160     |                0.025 |
-| MJ shoulder | EMG-ridge               |  75 |         0.753 | > 160     | > 160    | > 160     |                0.99  |
+| MJ shoulder | EMG-TCN                 |  75 |         0.817 | 148.567   | 141.901  | > 160     |                0.025 |
+| MJ shoulder | EMG-ridge               |  75 |         0.752 | > 160     | > 160    | > 160     |                0.994 |
 | MJ shoulder | EMG-TCN                 | 100 |         0.807 | 153.223   | 145.498  | > 160     |                0.031 |
 | MJ shoulder | EMG-ridge               | 100 |         0.749 | > 160     | > 160    | > 160     |                0.997 |
 | MJ shoulder | EMG-TCN                 | 150 |         0.785 | > 160     | 149.967  | > 160     |                0.634 |
@@ -363,11 +363,11 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 | MJ shoulder | EMG-ridge               | 200 |         0.729 | > 160     | > 160    | > 160     |                1     |
 | MJ shoulder | EMG-TCN                 | 250 |         0.742 | > 160     | > 160    | > 160     |                0.996 |
 | MJ shoulder | EMG-ridge               | 250 |         0.714 | > 160     | > 160    | > 160     |                1     |
-| MJ elbow    | EMG-TCN                 |  25 |         0.73  | 155.866   | 143.838  | > 160     |                0.312 |
+| MJ elbow    | EMG-TCN                 |  25 |         0.73  | 155.924   | 142.638  | > 160     |                0.312 |
 | MJ elbow    | EMG-ridge               |  25 |         0.646 | > 160     | > 160    | > 160     |                1     |
 | MJ elbow    | EMG-TCN                 |  50 |         0.715 | > 160     | 146.134  | > 160     |                0.727 |
 | MJ elbow    | EMG-ridge               |  50 |         0.656 | > 160     | > 160    | > 160     |                0.999 |
-| MJ elbow    | EMG-TCN                 |  75 |         0.699 | > 160     | 148.931  | > 160     |                0.811 |
+| MJ elbow    | EMG-TCN                 |  75 |         0.698 | > 160     | 149.124  | > 160     |                0.811 |
 | MJ elbow    | EMG-ridge               |  75 |         0.648 | > 160     | > 160    | > 160     |                0.999 |
 | MJ elbow    | EMG-TCN                 | 100 |         0.68  | > 160     | 152.823  | > 160     |                0.907 |
 | MJ elbow    | EMG-ridge               | 100 |         0.639 | > 160     | > 160    | > 160     |                0.998 |
@@ -377,13 +377,13 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 | MJ elbow    | EMG-ridge               | 200 |         0.605 | > 160     | > 160    | > 160     |                1     |
 | MJ elbow    | EMG-TCN                 | 250 |         0.612 | > 160     | > 160    | > 160     |                0.999 |
 | MJ elbow    | EMG-ridge               | 250 |         0.587 | > 160     | > 160    | > 160     |                1     |
-| SJ elbow    | EMG-TCN, common samples |  25 |         0.881 | 108.602   | 104.769  | 118.704   |                0     |
+| SJ elbow    | EMG-TCN, common samples |  25 |         0.881 | 108.648   | 104.810  | 118.756   |                0     |
 | SJ elbow    | EMG-TCN, common samples |  50 |         0.872 | 113.402   | 109.656  | 122.855   |                0     |
 | SJ elbow    | EMG-TCN, common samples | 200 |         0.816 | 139.358   | 135.241  | 149.130   |                0     |
-| MJ shoulder | EMG-TCN, common samples |  25 |         0.84  | 138.171   | 130.612  | 150.233   |                0     |
+| MJ shoulder | EMG-TCN, common samples |  25 |         0.84  | 138.229   | 130.754  | 150.268   |                0     |
 | MJ shoulder | EMG-TCN, common samples |  50 |         0.834 | 140.802   | 134.513  | 155.561   |                0.015 |
 | MJ shoulder | EMG-TCN, common samples | 200 |         0.772 | > 160     | 154.182  | > 160     |                0.8   |
-| MJ elbow    | EMG-TCN, common samples |  25 |         0.733 | 154.900   | 142.939  | > 160     |                0.214 |
+| MJ elbow    | EMG-TCN, common samples |  25 |         0.733 | 154.893   | 141.273  | > 160     |                0.214 |
 | MJ elbow    | EMG-TCN, common samples |  50 |         0.719 | 159.312   | 145.455  | > 160     |                0.413 |
 | MJ elbow    | EMG-TCN, common samples | 200 |         0.648 | > 160     | > 160    | > 160     |                0.99  |
 
@@ -392,19 +392,19 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 | Target               | Samples                        | Fraction kept, median (min)   |   R² W=25 |   R² W=200 |   Median gain | 95 % CI         | Gain > 0 (n/N)   |
 |:---------------------|:-------------------------------|:------------------------------|----------:|-----------:|--------------:|:----------------|:-----------------|
 | MJ elbow angle       | all samples                    | 1.00 (≥ 1.00)                 |     0.816 |      0.803 |         0.022 | [0.015, 0.027]  | 16/17            |
-| MJ elbow velocity    | all samples                    | 1.00 (≥ 1.00)                 |     0.73  |      0.64  |         0.076 | [0.067, 0.091]  | 17/17            |
-| MJ shoulder angle    | all samples                    | 1.00 (≥ 1.00)                 |     0.932 |      0.919 |         0.009 | [0.008, 0.015]  | 17/17            |
-| MJ shoulder velocity | all samples                    | 1.00 (≥ 1.00)                 |     0.834 |      0.763 |         0.066 | [0.049, 0.078]  | 17/17            |
-| SJ elbow angle       | all samples                    | 1.00 (≥ 1.00)                 |     0.941 |      0.926 |         0.016 | [0.011, 0.030]  | 17/17            |
+| MJ elbow velocity    | all samples                    | 1.00 (≥ 1.00)                 |     0.73  |      0.64  |         0.076 | [0.070, 0.090]  | 17/17            |
+| MJ shoulder angle    | all samples                    | 1.00 (≥ 1.00)                 |     0.931 |      0.919 |         0.009 | [0.008, 0.015]  | 17/17            |
+| MJ shoulder velocity | all samples                    | 1.00 (≥ 1.00)                 |     0.834 |      0.763 |         0.065 | [0.049, 0.077]  | 17/17            |
+| SJ elbow angle       | all samples                    | 1.00 (≥ 1.00)                 |     0.941 |      0.926 |         0.016 | [0.012, 0.030]  | 17/17            |
 | SJ elbow velocity    | all samples                    | 1.00 (≥ 1.00)                 |     0.879 |      0.811 |         0.062 | [0.059, 0.081]  | 17/17            |
-| MJ elbow angle       | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.815 |      0.802 |         0.021 | [0.014, 0.027]  | 16/17            |
-| MJ elbow velocity    | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.721 |      0.649 |         0.075 | [0.059, 0.088]  | 17/17            |
+| MJ elbow angle       | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.815 |      0.802 |         0.021 | [0.014, 0.027]  | 15/17            |
+| MJ elbow velocity    | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.722 |      0.649 |         0.075 | [0.062, 0.088]  | 17/17            |
 | MJ shoulder angle    | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.929 |      0.92  |         0.011 | [0.006, 0.014]  | 17/17            |
-| MJ shoulder velocity | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.838 |      0.775 |         0.055 | [0.046, 0.068]  | 17/17            |
-| SJ elbow angle       | dropout-free (200 ms)          | 0.83 (≥ 0.34)                 |     0.942 |      0.925 |         0.015 | [0.007, 0.023]  | 17/17            |
-| SJ elbow velocity    | dropout-free (200 ms)          | 0.83 (≥ 0.34)                 |     0.884 |      0.819 |         0.06  | [0.056, 0.074]  | 17/17            |
+| MJ shoulder velocity | dropout-free (200 ms)          | 0.83 (≥ 0.22)                 |     0.837 |      0.775 |         0.055 | [0.046, 0.067]  | 17/17            |
+| SJ elbow angle       | dropout-free (200 ms)          | 0.83 (≥ 0.34)                 |     0.942 |      0.925 |         0.014 | [0.010, 0.023]  | 17/17            |
+| SJ elbow velocity    | dropout-free (200 ms)          | 0.83 (≥ 0.34)                 |     0.883 |      0.819 |         0.06  | [0.056, 0.073]  | 17/17            |
 | MJ elbow angle       | dropout-free (network context) | 0.29 (≥ 0.18)                 |     0.849 |      0.846 |         0.007 | [-0.005, 0.021] | 6/10             |
-| MJ elbow velocity    | dropout-free (network context) | 0.29 (≥ 0.18)                 |     0.783 |      0.737 |         0.062 | [0.048, 0.080]  | 10/10            |
+| MJ elbow velocity    | dropout-free (network context) | 0.29 (≥ 0.18)                 |     0.783 |      0.737 |         0.064 | [0.048, 0.080]  | 10/10            |
 | MJ shoulder angle    | dropout-free (network context) | 0.29 (≥ 0.18)                 |     0.944 |      0.937 |         0.008 | [0.001, 0.009]  | 8/10             |
 | MJ shoulder velocity | dropout-free (network context) | 0.29 (≥ 0.18)                 |     0.842 |      0.805 |         0.041 | [0.031, 0.050]  | 10/10            |
 | SJ elbow angle       | dropout-free (network context) | 0.48 (≥ 0.07)                 |     0.955 |      0.943 |         0.01  | [0.006, 0.015]  | 12/13            |
@@ -442,37 +442,37 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 |:------------|---------:|----------------:|-----------:|-----------:|------------:|------------:|
 | SJ elbow    |        0 |          0.9921 |     0.0001 |     0.0001 |      0.0001 |      0      |
 | SJ elbow    |       20 |          0.9847 |     0.0002 |     0.0003 |      0.0002 |      0.0001 |
-| SJ elbow    |       40 |          0.9728 |     0.0005 |     0.0006 |      0.0004 |      0.0002 |
+| SJ elbow    |       40 |          0.9728 |     0.0006 |     0.0006 |      0.0004 |      0.0002 |
 | SJ elbow    |       50 |          0.9646 |     0.0009 |     0.0008 |      0.0007 |      0.0004 |
-| SJ elbow    |       60 |          0.9547 |     0.0012 |     0.0012 |      0.001  |      0.0007 |
+| SJ elbow    |       60 |          0.9547 |     0.0013 |     0.0012 |      0.001  |      0.0007 |
 | SJ elbow    |       80 |          0.9296 |     0.0028 |     0.0028 |      0.0015 |      0.0011 |
 | SJ elbow    |      100 |          0.8977 |     0.007  |     0.0061 |      0.0049 |      0.003  |
 | SJ elbow    |      120 |          0.8589 |     0.0143 |     0.012  |      0.0107 |      0.0062 |
-| SJ elbow    |      140 |          0.8145 |     0.0273 |     0.0255 |      0.022  |      0.0107 |
-| SJ elbow    |      150 |          0.7906 |     0.0361 |     0.0348 |      0.0302 |      0.0166 |
+| SJ elbow    |      140 |          0.8145 |     0.0272 |     0.0255 |      0.022  |      0.0107 |
+| SJ elbow    |      150 |          0.7906 |     0.036  |     0.0348 |      0.0302 |      0.0166 |
 | SJ elbow    |      160 |          0.766  |     0.047  |     0.0456 |      0.0407 |      0.0218 |
 | MJ shoulder |        0 |          0.9933 |     0.0001 |     0      |      0      |      0      |
 | MJ shoulder |       20 |          0.987  |     0.0003 |     0.0002 |      0.0001 |      0      |
 | MJ shoulder |       40 |          0.9766 |     0.0009 |     0.0007 |      0.0004 |      0.0002 |
-| MJ shoulder |       50 |          0.9695 |     0.0013 |     0.0012 |      0.0006 |      0.0003 |
+| MJ shoulder |       50 |          0.9695 |     0.0014 |     0.0012 |      0.0006 |      0.0003 |
 | MJ shoulder |       60 |          0.961  |     0.0021 |     0.0019 |      0.0011 |      0.0004 |
-| MJ shoulder |       80 |          0.9393 |     0.0046 |     0.0041 |      0.0028 |      0.0017 |
+| MJ shoulder |       80 |          0.9393 |     0.0044 |     0.0041 |      0.0028 |      0.0017 |
 | MJ shoulder |      100 |          0.911  |     0.0092 |     0.0087 |      0.0068 |      0.0045 |
 | MJ shoulder |      120 |          0.8762 |     0.017  |     0.0167 |      0.014  |      0.0073 |
-| MJ shoulder |      140 |          0.8356 |     0.0292 |     0.0291 |      0.0244 |      0.0136 |
+| MJ shoulder |      140 |          0.8356 |     0.0291 |     0.0291 |      0.0244 |      0.0136 |
 | MJ shoulder |      150 |          0.8141 |     0.0369 |     0.0376 |      0.0334 |      0.0208 |
 | MJ shoulder |      160 |          0.7923 |     0.0458 |     0.0476 |      0.0419 |      0.0259 |
 | MJ elbow    |        0 |          0.991  |     0.0001 |     0.0001 |      0.0001 |      0.0001 |
-| MJ elbow    |       20 |          0.9824 |     0.0002 |     0.0003 |      0.0002 |      0.0001 |
+| MJ elbow    |       20 |          0.9824 |     0.0003 |     0.0003 |      0.0002 |      0.0001 |
 | MJ elbow    |       40 |          0.9686 |     0.0006 |     0.0005 |      0.0005 |      0.0004 |
 | MJ elbow    |       50 |          0.9592 |     0.0009 |     0.0008 |      0.0007 |      0.0006 |
 | MJ elbow    |       60 |          0.9478 |     0.0013 |     0.0011 |      0.001  |      0.0009 |
 | MJ elbow    |       80 |          0.9203 |     0.0027 |     0.0025 |      0.0018 |      0.0017 |
 | MJ elbow    |      100 |          0.8825 |     0.0061 |     0.0053 |      0.0039 |      0.0039 |
 | MJ elbow    |      120 |          0.8384 |     0.0121 |     0.0114 |      0.0072 |      0.0067 |
-| MJ elbow    |      140 |          0.7783 |     0.0235 |     0.022  |      0.0162 |      0.0107 |
-| MJ elbow    |      150 |          0.7481 |     0.0321 |     0.0295 |      0.0234 |      0.0133 |
-| MJ elbow    |      160 |          0.7171 |     0.0409 |     0.039  |      0.0302 |      0.017  |
+| MJ elbow    |      140 |          0.7783 |     0.0236 |     0.022  |      0.0162 |      0.0107 |
+| MJ elbow    |      150 |          0.7481 |     0.0318 |     0.0295 |      0.0234 |      0.0133 |
+| MJ elbow    |      160 |          0.7171 |     0.0412 |     0.039  |      0.0302 |      0.017  |
 
 **Table S6.3.** Specificity controls at d = 0, 50 and 150 ms (W = 200 ms): aligned versus circularly shifted EMG (5, 7, 9 s). Holm correction within each comparison family.
 
@@ -605,93 +605,99 @@ The rules below were written and frozen on 14 October 2026, after the main analy
 | Target      |   d (ms) |   Kinematics R² |   ΔR² W=25 |   ΔR² W=50 |   ΔR² W=200 |   ΔR² W=25, seed 1 |   ΔR² W=200, seed 1 |   ΔR² shifted EMG, W=25 |   ΔR² shifted EMG, W=200 |   ΔR² oracle weight, W=25 | ΔR² kinematics-only TCN   | ΔR² kinematics-only TCN, no input noise   |   EMG weight (W=25) |
 |:------------|---------:|----------------:|-----------:|-----------:|------------:|-------------------:|--------------------:|------------------------:|-------------------------:|--------------------------:|:--------------------------|:------------------------------------------|--------------------:|
 | SJ elbow    |        0 |          0.9921 |     0      |     0      |      0      |             0      |              0      |                  0      |                   0      |                    0.0002 | —                         | —                                         |                0.04 |
-| SJ elbow    |       20 |          0.9847 |     0      |     0.0001 |      0      |             0.0001 |              0      |                  0      |                   0      |                    0.0007 | —                         | —                                         |                0.06 |
-| SJ elbow    |       40 |          0.9728 |     0.0004 |     0.0002 |      0      |             0.0005 |              0.0001 |                  0      |                   0      |                    0.0016 | —                         | —                                         |                0.1  |
-| SJ elbow    |       50 |          0.9646 |     0.001  |     0.0007 |      0.0003 |             0.0009 |              0.0003 |                  0      |                   0      |                    0.0024 | —                         | —                                         |                0.12 |
+| SJ elbow    |       20 |          0.9847 |     0.0001 |     0.0001 |      0      |             0.0001 |              0      |                  0      |                   0      |                    0.0007 | —                         | —                                         |                0.06 |
+| SJ elbow    |       40 |          0.9728 |     0.0004 |     0.0002 |      0      |             0.0004 |              0.0001 |                  0      |                   0      |                    0.0016 | —                         | —                                         |                0.1  |
+| SJ elbow    |       50 |          0.9646 |     0.001  |     0.0007 |      0.0003 |             0.001  |              0.0003 |                  0      |                   0      |                    0.0024 | —                         | —                                         |                0.12 |
 | SJ elbow    |       60 |          0.9547 |     0.0017 |     0.0014 |      0.0005 |             0.0017 |              0.0003 |                  0      |                   0      |                    0.0037 | —                         | —                                         |                0.16 |
-| SJ elbow    |       80 |          0.9296 |     0.0057 |     0.0047 |      0.0015 |             0.0056 |              0.0023 |                  0      |                   0      |                    0.008  | —                         | —                                         |                0.26 |
-| SJ elbow    |      100 |          0.8977 |     0.0158 |     0.0136 |      0.0071 |             0.0162 |              0.0074 |                  0      |                   0      |                    0.0187 | -0.0002                   | -0.0032                                   |                0.41 |
-| SJ elbow    |      120 |          0.8589 |     0.0372 |     0.0318 |      0.0169 |             0.0385 |              0.0166 |                 -0.0004 |                  -0.0002 |                    0.0399 | —                         | —                                         |                0.57 |
-| SJ elbow    |      140 |          0.8145 |     0.0689 |     0.0602 |      0.0356 |             0.071  |              0.0345 |                 -0.0003 |                  -0.0007 |                    0.0726 | —                         | —                                         |                0.74 |
-| SJ elbow    |      150 |          0.7906 |     0.0905 |     0.0756 |      0.0483 |             0.0889 |              0.0469 |                 -0.0002 |                  -0.0007 |                    0.0923 | -0.0004                   | 0.0085                                    |                0.81 |
-| SJ elbow    |      160 |          0.766  |     0.1105 |     0.1024 |      0.0635 |             0.1079 |              0.0631 |                 -0.0008 |                  -0.001  |                    0.1115 | —                         | —                                         |                0.87 |
-| MJ shoulder |        0 |          0.9933 |     0      |     0      |     -0.0001 |             0.0001 |             -0.0001 |                  0      |                   0      |                    0.0001 | —                         | —                                         |                0.02 |
+| SJ elbow    |       80 |          0.9296 |     0.0058 |     0.0047 |      0.0015 |             0.0057 |              0.0023 |                  0      |                   0      |                    0.008  | —                         | —                                         |                0.26 |
+| SJ elbow    |      100 |          0.8977 |     0.0158 |     0.0136 |      0.0071 |             0.0161 |              0.0074 |                  0      |                   0      |                    0.0187 | -0.0002                   | -0.0032                                   |                0.41 |
+| SJ elbow    |      120 |          0.8589 |     0.0372 |     0.0318 |      0.0169 |             0.0384 |              0.0166 |                 -0.0004 |                  -0.0002 |                    0.0399 | —                         | —                                         |                0.57 |
+| SJ elbow    |      140 |          0.8145 |     0.0688 |     0.0602 |      0.0356 |             0.0709 |              0.0345 |                 -0.0003 |                  -0.0007 |                    0.0724 | —                         | —                                         |                0.74 |
+| SJ elbow    |      150 |          0.7906 |     0.0904 |     0.0756 |      0.0483 |             0.0888 |              0.0469 |                 -0.0003 |                  -0.0007 |                    0.0922 | -0.0004                   | 0.0085                                    |                0.81 |
+| SJ elbow    |      160 |          0.766  |     0.1104 |     0.1024 |      0.0635 |             0.1079 |              0.0631 |                 -0.0008 |                  -0.001  |                    0.1114 | —                         | —                                         |                0.86 |
+| MJ shoulder |        0 |          0.9933 |     0      |     0      |     -0.0001 |             0.0001 |             -0.0001 |                  0      |                   0      |                    0.0001 | —                         | —                                         |                0.03 |
 | MJ shoulder |       20 |          0.987  |     0.0001 |     0.0001 |      0      |             0.0002 |              0      |                  0      |                   0      |                    0.0006 | —                         | —                                         |                0.04 |
-| MJ shoulder |       40 |          0.9766 |     0.0007 |     0.0005 |      0.0002 |             0.0008 |              0.0003 |                  0      |                   0      |                    0.0015 | —                         | —                                         |                0.08 |
-| MJ shoulder |       50 |          0.9695 |     0.0011 |     0.001  |      0.0001 |             0.0014 |              0.0003 |                  0      |                   0      |                    0.0025 | —                         | —                                         |                0.11 |
-| MJ shoulder |       60 |          0.961  |     0.0031 |     0.0028 |      0.0006 |             0.0029 |              0.0009 |                  0      |                   0      |                    0.0039 | —                         | —                                         |                0.13 |
-| MJ shoulder |       80 |          0.9393 |     0.0077 |     0.0067 |      0.0019 |             0.007  |              0.0022 |                  0      |                   0      |                    0.0091 | —                         | —                                         |                0.21 |
-| MJ shoulder |      100 |          0.911  |     0.0165 |     0.0144 |      0.0053 |             0.0154 |              0.0052 |                  0      |                  -0.0001 |                    0.0188 | 0.0000                    | 0.0016                                    |                0.29 |
-| MJ shoulder |      120 |          0.8762 |     0.0318 |     0.0283 |      0.0129 |             0.0302 |              0.0128 |                 -0.0003 |                  -0.0008 |                    0.0339 | —                         | —                                         |                0.4  |
-| MJ shoulder |      140 |          0.8356 |     0.0537 |     0.05   |      0.0274 |             0.0532 |              0.0286 |                 -0.0009 |                  -0.0008 |                    0.0559 | —                         | —                                         |                0.51 |
-| MJ shoulder |      150 |          0.8141 |     0.0673 |     0.0639 |      0.0367 |             0.0671 |              0.0377 |                 -0.0009 |                  -0.0008 |                    0.0694 | 0.0005                    | 0.0008                                    |                0.57 |
-| MJ shoulder |      160 |          0.7923 |     0.0827 |     0.0801 |      0.0477 |             0.0823 |              0.0486 |                 -0.0009 |                  -0.0008 |                    0.0847 | —                         | —                                         |                0.61 |
-| MJ elbow    |        0 |          0.991  |    -0.0001 |    -0.0001 |     -0.0001 |            -0.0001 |             -0.0001 |                  0      |                   0      |                    0.0003 | —                         | —                                         |                0.03 |
-| MJ elbow    |       20 |          0.9824 |     0      |     0      |     -0.0002 |             0      |             -0.0002 |                  0      |                   0      |                    0.0009 | —                         | —                                         |                0.05 |
-| MJ elbow    |       40 |          0.9686 |     0.0003 |     0      |     -0.0002 |             0.0001 |             -0.0001 |                  0      |                   0      |                    0.0021 | —                         | —                                         |                0.07 |
-| MJ elbow    |       50 |          0.9592 |     0.001  |     0.0007 |      0.0001 |             0.001  |              0.0002 |                 -0.0002 |                   0      |                    0.0032 | —                         | —                                         |                0.1  |
+| MJ shoulder |       40 |          0.9766 |     0.0008 |     0.0005 |      0.0002 |             0.0009 |              0.0003 |                  0      |                   0      |                    0.0015 | —                         | —                                         |                0.08 |
+| MJ shoulder |       50 |          0.9695 |     0.0016 |     0.001  |      0.0001 |             0.0014 |              0.0003 |                  0      |                   0      |                    0.0026 | —                         | —                                         |                0.11 |
+| MJ shoulder |       60 |          0.961  |     0.0032 |     0.0028 |      0.0006 |             0.003  |              0.0009 |                  0      |                   0      |                    0.004  | —                         | —                                         |                0.13 |
+| MJ shoulder |       80 |          0.9393 |     0.0077 |     0.0067 |      0.0019 |             0.007  |              0.0022 |                 -0.0001 |                   0      |                    0.0091 | —                         | —                                         |                0.21 |
+| MJ shoulder |      100 |          0.911  |     0.0165 |     0.0144 |      0.0053 |             0.0154 |              0.0052 |                  0      |                  -0.0001 |                    0.0188 | 0.0000                    | 0.0016                                    |                0.3  |
+| MJ shoulder |      120 |          0.8762 |     0.0318 |     0.0283 |      0.0129 |             0.0302 |              0.0128 |                 -0.0005 |                  -0.0008 |                    0.0339 | —                         | —                                         |                0.4  |
+| MJ shoulder |      140 |          0.8356 |     0.0536 |     0.05   |      0.0274 |             0.0531 |              0.0286 |                 -0.0009 |                  -0.0008 |                    0.0559 | —                         | —                                         |                0.51 |
+| MJ shoulder |      150 |          0.8141 |     0.0672 |     0.0639 |      0.0367 |             0.067  |              0.0377 |                 -0.0009 |                  -0.0008 |                    0.0693 | 0.0005                    | 0.0008                                    |                0.57 |
+| MJ shoulder |      160 |          0.7923 |     0.0826 |     0.0801 |      0.0477 |             0.0822 |              0.0486 |                 -0.0009 |                  -0.0008 |                    0.0846 | —                         | —                                         |                0.61 |
+| MJ elbow    |        0 |          0.991  |     0      |    -0.0001 |     -0.0001 |            -0.0001 |             -0.0001 |                  0      |                   0      |                    0.0003 | —                         | —                                         |                0.03 |
+| MJ elbow    |       20 |          0.9824 |     0      |     0      |     -0.0002 |             0.0001 |             -0.0002 |                  0      |                   0      |                    0.0009 | —                         | —                                         |                0.05 |
+| MJ elbow    |       40 |          0.9686 |     0.0003 |     0      |     -0.0002 |             0.0002 |             -0.0001 |                  0      |                   0      |                    0.0021 | —                         | —                                         |                0.07 |
+| MJ elbow    |       50 |          0.9592 |     0.001  |     0.0007 |      0.0001 |             0.001  |              0.0002 |                 -0.0001 |                   0      |                    0.0032 | —                         | —                                         |                0.1  |
 | MJ elbow    |       60 |          0.9478 |     0.0015 |     0.0007 |      0.0002 |             0.0015 |              0.0004 |                  0      |                  -0.0002 |                    0.005  | —                         | —                                         |                0.12 |
-| MJ elbow    |       80 |          0.9203 |     0.0036 |     0.0037 |      0.0023 |             0.0046 |              0.002  |                  0      |                  -0.0005 |                    0.0094 | —                         | —                                         |                0.16 |
-| MJ elbow    |      100 |          0.8825 |     0.0097 |     0.0083 |      0.0043 |             0.0092 |              0.0042 |                 -0.0011 |                  -0.0005 |                    0.0166 | -0.0014                   | 0.0010                                    |                0.23 |
-| MJ elbow    |      120 |          0.8384 |     0.0208 |     0.0173 |      0.0114 |             0.0206 |              0.01   |                 -0.0015 |                  -0.0018 |                    0.0284 | —                         | —                                         |                0.31 |
-| MJ elbow    |      140 |          0.7783 |     0.0426 |     0.0352 |      0.0233 |             0.043  |              0.0206 |                 -0.0015 |                  -0.0019 |                    0.0495 | —                         | —                                         |                0.4  |
-| MJ elbow    |      150 |          0.7481 |     0.0563 |     0.0476 |      0.0317 |             0.0591 |              0.03   |                 -0.0015 |                  -0.0017 |                    0.0648 | -0.0012                   | 0.0010                                    |                0.46 |
-| MJ elbow    |      160 |          0.7171 |     0.073  |     0.0666 |      0.0426 |             0.075  |              0.0424 |                 -0.0015 |                  -0.0017 |                    0.0829 | —                         | —                                         |                0.51 |
+| MJ elbow    |       80 |          0.9203 |     0.0036 |     0.0037 |      0.0023 |             0.0046 |              0.002  |                  0      |                  -0.0005 |                    0.0096 | —                         | —                                         |                0.16 |
+| MJ elbow    |      100 |          0.8825 |     0.0096 |     0.0083 |      0.0043 |             0.0092 |              0.0042 |                 -0.0011 |                  -0.0005 |                    0.0166 | -0.0014                   | 0.0010                                    |                0.23 |
+| MJ elbow    |      120 |          0.8384 |     0.0209 |     0.0173 |      0.0114 |             0.0207 |              0.01   |                 -0.0015 |                  -0.0018 |                    0.0284 | —                         | —                                         |                0.31 |
+| MJ elbow    |      140 |          0.7783 |     0.0426 |     0.0352 |      0.0233 |             0.0431 |              0.0206 |                 -0.0016 |                  -0.0019 |                    0.0493 | —                         | —                                         |                0.4  |
+| MJ elbow    |      150 |          0.7481 |     0.0564 |     0.0476 |      0.0317 |             0.0589 |              0.03   |                 -0.0015 |                  -0.0017 |                    0.0646 | -0.0012                   | 0.0010                                    |                0.46 |
+| MJ elbow    |      160 |          0.7171 |     0.0728 |     0.0666 |      0.0426 |             0.0747 |              0.0424 |                 -0.0015 |                  -0.0017 |                    0.0827 | —                         | —                                         |                0.51 |
 
 **Table S6.7.** Nominal delay at which the median late-fusion gain reached 0.01 (linear interpolation between tested delays) with 95 % participant-level bootstrap CI (10 000 resamples). The delays were tested on a grid of 20 ms or less; because the gain curves are convex, linear interpolation may place the crossing slightly early. The CIs cover participant sampling, not model or window selection.
 
 | Target      |   W |   Seed |   d₀.₀₁ (ms) |   CI low |   CI high |
 |:------------|----:|-------:|-------------:|---------:|----------:|
-| MJ elbow    |  25 |      0 |        100.6 |     88   |     110.3 |
+| MJ elbow    |  25 |      0 |        100.7 |     87.9 |     110.4 |
 | MJ elbow    |  50 |      0 |        103.8 |     89.2 |     122.2 |
 | MJ elbow    | 200 |      0 |        116   |    102.5 |     129.2 |
-| MJ elbow    |  25 |      1 |        101.4 |     87.5 |     113.2 |
+| MJ elbow    |  25 |      1 |        101.5 |     87.4 |     113.2 |
 | MJ elbow    | 200 |      1 |        119.9 |    102.5 |     129.3 |
-| MJ shoulder |  25 |      0 |         85.3 |     80.4 |      97.1 |
+| MJ shoulder |  25 |      0 |         85.2 |     80.3 |      97.2 |
 | MJ shoulder |  50 |      0 |         88.5 |     82.6 |     102.4 |
 | MJ shoulder | 200 |      0 |        112.3 |     91.8 |     118.2 |
-| MJ shoulder |  25 |      1 |         87.1 |     80.9 |      97.1 |
+| MJ shoulder |  25 |      1 |         87.1 |     80.9 |      94.3 |
 | MJ shoulder | 200 |      1 |        112.5 |     89.3 |     118.2 |
-| SJ elbow    |  25 |      0 |         88.6 |     81.2 |      90.8 |
+| SJ elbow    |  25 |      0 |         88.4 |     81.2 |      90.8 |
 | SJ elbow    |  50 |      0 |         91.9 |     84.8 |      99   |
 | SJ elbow    | 200 |      0 |        105.9 |     95.8 |     120.5 |
-| SJ elbow    |  25 |      1 |         88.4 |     80.7 |      90.8 |
+| SJ elbow    |  25 |      1 |         88.2 |     80.7 |      90.7 |
 | SJ elbow    | 200 |      1 |        105.7 |     95.7 |     119.6 |
 
 **Table S6.8.** Kinematics-only ridge and late fusion (EMG-only TCN, W = 25 ms) for q̇(t + 100 ms) when the provided kinematic inputs were passed once more through the stated 3-Hz Butterworth filter in the forward direction only (approximating causally filtered kinematic feedback; the future information already in the provided signals is not removed). Medians across participants with 95 % participant-level bootstrap CI of the median gain (10 000 resamples); target unchanged. This sensitivity analysis changes both the phase and the magnitude response of the inputs and does not identify an equivalent physical feedback delay.
 
 | Target      |   d (ms) |   Kinematics R² (causal pass) |   Late fusion R² (W=25) |   Median ΔR² |   CI low |   CI high |   ΔR² > 0 (n/17) |
 |:------------|---------:|------------------------------:|------------------------:|-------------:|---------:|----------:|-----------------:|
-| SJ elbow    |        0 |                        0.9053 |                  0.917  |       0.0126 |   0.009  |    0.0143 |               17 |
-| SJ elbow    |       20 |                        0.8692 |                  0.9003 |       0.0318 |   0.026  |    0.0331 |               17 |
-| SJ elbow    |       40 |                        0.8274 |                  0.8891 |       0.0598 |   0.0591 |    0.0629 |               17 |
-| SJ elbow    |       50 |                        0.8049 |                  0.8851 |       0.0772 |   0.0745 |    0.0828 |               17 |
-| SJ elbow    |       60 |                        0.7815 |                  0.8823 |       0.0967 |   0.0923 |    0.109  |               17 |
-| SJ elbow    |       80 |                        0.7333 |                  0.8811 |       0.1413 |   0.1317 |    0.158  |               17 |
-| SJ elbow    |      100 |                        0.6848 |                  0.8808 |       0.1873 |   0.1723 |    0.2078 |               17 |
-| SJ elbow    |      120 |                        0.6382 |                  0.881  |       0.2327 |   0.211  |    0.2518 |               17 |
-| SJ elbow    |      140 |                        0.5953 |                  0.8811 |       0.2743 |   0.2527 |    0.291  |               17 |
-| SJ elbow    |      150 |                        0.5757 |                  0.8812 |       0.2942 |   0.2719 |    0.3244 |               17 |
-| SJ elbow    |      160 |                        0.5581 |                  0.8812 |       0.3131 |   0.2909 |    0.3405 |               17 |
-| MJ shoulder |        0 |                        0.9129 |                  0.9257 |       0.0117 |   0.0083 |    0.0154 |               17 |
-| MJ shoulder |       20 |                        0.8802 |                  0.9056 |       0.024  |   0.0201 |    0.0295 |               17 |
-| MJ shoulder |       40 |                        0.8424 |                  0.8858 |       0.0434 |   0.0386 |    0.0513 |               17 |
-| MJ shoulder |       50 |                        0.8202 |                  0.877  |       0.0568 |   0.0512 |    0.0653 |               17 |
-| MJ shoulder |       60 |                        0.7977 |                  0.8697 |       0.0717 |   0.0638 |    0.0811 |               17 |
-| MJ shoulder |       80 |                        0.7509 |                  0.859  |       0.1059 |   0.0957 |    0.1175 |               17 |
-| MJ shoulder |      100 |                        0.7042 |                  0.8511 |       0.1456 |   0.1324 |    0.158  |               17 |
-| MJ shoulder |      120 |                        0.6584 |                  0.8459 |       0.1875 |   0.1716 |    0.2001 |               17 |
-| MJ shoulder |      140 |                        0.6151 |                  0.843  |       0.2292 |   0.2152 |    0.2421 |               17 |
-| MJ shoulder |      150 |                        0.5947 |                  0.8418 |       0.2491 |   0.2346 |    0.2634 |               17 |
-| MJ shoulder |      160 |                        0.5754 |                  0.8416 |       0.2688 |   0.2543 |    0.2856 |               17 |
-| MJ elbow    |        0 |                        0.8917 |                  0.8946 |       0.005  |   0.0009 |    0.0065 |               13 |
-| MJ elbow    |       20 |                        0.8517 |                  0.8607 |       0.0131 |   0.0091 |    0.0199 |               16 |
-| MJ elbow    |       40 |                        0.8052 |                  0.8292 |       0.0277 |   0.0246 |    0.0357 |               17 |
-| MJ elbow    |       50 |                        0.7792 |                  0.8165 |       0.0387 |   0.035  |    0.047  |               17 |
-| MJ elbow    |       60 |                        0.752  |                  0.8025 |       0.0538 |   0.0457 |    0.0609 |               17 |
-| MJ elbow    |       80 |                        0.6952 |                  0.7744 |       0.0909 |   0.075  |    0.1051 |               17 |
-| MJ elbow    |      100 |                        0.6273 |                  0.7574 |       0.1305 |   0.1169 |    0.1583 |               17 |
-| MJ elbow    |      120 |                        0.566  |                  0.7406 |       0.1751 |   0.1572 |    0.2106 |               17 |
-| MJ elbow    |      140 |                        0.5074 |                  0.7355 |       0.2239 |   0.2059 |    0.2629 |               17 |
-| MJ elbow    |      150 |                        0.4798 |                  0.7338 |       0.2499 |   0.2326 |    0.2875 |               17 |
-| MJ elbow    |      160 |                        0.4534 |                  0.7332 |       0.2752 |   0.2532 |    0.3135 |               17 |
+| SJ elbow    |        0 |                        0.9053 |                  0.9168 |       0.0124 |   0.0088 |    0.0141 |               17 |
+| SJ elbow    |       20 |                        0.8692 |                  0.8999 |       0.0316 |   0.0257 |    0.033  |               17 |
+| SJ elbow    |       40 |                        0.8274 |                  0.8889 |       0.0597 |   0.059  |    0.0626 |               17 |
+| SJ elbow    |       50 |                        0.8049 |                  0.8849 |       0.0772 |   0.0743 |    0.0827 |               17 |
+| SJ elbow    |       60 |                        0.7815 |                  0.8821 |       0.0964 |   0.0922 |    0.1089 |               17 |
+| SJ elbow    |       80 |                        0.7333 |                  0.881  |       0.1413 |   0.1316 |    0.1579 |               17 |
+| SJ elbow    |      100 |                        0.6848 |                  0.8807 |       0.1878 |   0.172  |    0.2077 |               17 |
+| SJ elbow    |      120 |                        0.6382 |                  0.881  |       0.2328 |   0.2109 |    0.2509 |               17 |
+| SJ elbow    |      140 |                        0.5953 |                  0.8811 |       0.2758 |   0.2526 |    0.291  |               17 |
+| SJ elbow    |      150 |                        0.5757 |                  0.8811 |       0.2957 |   0.2718 |    0.3243 |               17 |
+| SJ elbow    |      160 |                        0.5581 |                  0.8812 |       0.3147 |   0.2906 |    0.3404 |               17 |
+| MJ shoulder |        0 |                        0.9129 |                  0.9257 |       0.0116 |   0.0083 |    0.0154 |               17 |
+| MJ shoulder |       20 |                        0.8802 |                  0.9055 |       0.0235 |   0.0201 |    0.0297 |               17 |
+| MJ shoulder |       40 |                        0.8424 |                  0.8857 |       0.0433 |   0.0386 |    0.0516 |               17 |
+| MJ shoulder |       50 |                        0.8202 |                  0.8769 |       0.0566 |   0.0511 |    0.0656 |               17 |
+| MJ shoulder |       60 |                        0.7977 |                  0.8697 |       0.0716 |   0.0636 |    0.0815 |               17 |
+| MJ shoulder |       80 |                        0.7509 |                  0.8589 |       0.1058 |   0.0957 |    0.118  |               17 |
+| MJ shoulder |      100 |                        0.7042 |                  0.8511 |       0.1455 |   0.1323 |    0.1583 |               17 |
+| MJ shoulder |      120 |                        0.6584 |                  0.8458 |       0.1873 |   0.1715 |    0.2005 |               17 |
+| MJ shoulder |      140 |                        0.6151 |                  0.8429 |       0.2291 |   0.2149 |    0.2424 |               17 |
+| MJ shoulder |      150 |                        0.5947 |                  0.8417 |       0.2489 |   0.2343 |    0.263  |               17 |
+| MJ shoulder |      160 |                        0.5754 |                  0.8415 |       0.2687 |   0.254  |    0.2852 |               17 |
+| MJ elbow    |        0 |                        0.8917 |                  0.8946 |       0.0049 |   0.0016 |    0.0066 |               13 |
+| MJ elbow    |       20 |                        0.8517 |                  0.8608 |       0.0131 |   0.0091 |    0.0203 |               16 |
+| MJ elbow    |       40 |                        0.8052 |                  0.831  |       0.0277 |   0.0245 |    0.0357 |               17 |
+| MJ elbow    |       50 |                        0.7792 |                  0.8165 |       0.0385 |   0.0354 |    0.047  |               17 |
+| MJ elbow    |       60 |                        0.752  |                  0.8025 |       0.0536 |   0.0465 |    0.0608 |               17 |
+| MJ elbow    |       80 |                        0.6952 |                  0.7749 |       0.0907 |   0.0766 |    0.1051 |               17 |
+| MJ elbow    |      100 |                        0.6273 |                  0.7573 |       0.1305 |   0.117  |    0.1583 |               17 |
+| MJ elbow    |      120 |                        0.566  |                  0.7405 |       0.1751 |   0.1572 |    0.2106 |               17 |
+| MJ elbow    |      140 |                        0.5074 |                  0.7355 |       0.2239 |   0.2058 |    0.2628 |               17 |
+| MJ elbow    |      150 |                        0.4798 |                  0.7338 |       0.2499 |   0.2325 |    0.2875 |               17 |
+| MJ elbow    |      160 |                        0.4534 |                  0.7332 |       0.2752 |   0.2531 |    0.3134 |               17 |
+
+# References
+
+- [QuesadaBioRxiv2024v1] Quesada L, Verdel D, Bruneau O, Berret B, Amorim M-A, Vignais N (2024) EMG-to-torque models for exoskeleton assistance: a framework for the evaluation of in situ calibration. bioRxiv, version 1, posted 12 January 2024. https://doi.org/10.1101/2024.01.11.575155
+- [QuesadaIJRR2026] Quesada L, Verdel D, Bruneau O, Berret B, Amorim M-A, Vignais N (2026) EMG-to-torque models for exoskeleton assistance: a framework for the evaluation of in situ calibration. Int J Robot Res 45:1948-1967. https://doi.org/10.1177/02783649251414884
+- [Verdel2023] Verdel D, Bruneau O, Sahm G, Vignais N, Berret B (2023) The value of time in the invigoration of human movements when interacting with a robotic exoskeleton. Sci Adv 9:eadh9533. https://doi.org/10.1126/sciadv.adh9533

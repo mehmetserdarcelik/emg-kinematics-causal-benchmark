@@ -45,8 +45,9 @@ def _rsum(x: np.ndarray, w: int) -> np.ndarray:
 def dropout_mask(raw: np.ndarray, min_run: int = 20, causal: bool = True) -> np.ndarray:
     """Wireless sensor dropout: the same value repeated for >= min_run samples (10 ms).
 
-    In genuine EMG (even at rest) runs of identical consecutive samples never exceed 2-3;
-    during a dropout the last value is held for hundreds to thousands of samples.
+    The lengths of constant runs cluster at 1 + 14k samples (15, 29, 43, ...), as if the last value
+    were held while k packets were lost. The threshold (20) does NOT detect single lost packets
+    (15 samples, 7.5 ms); see packet_loss_check.py for their effect. Long dropouts last thousands of samples.
     causal=True: a sample is flagged once the value has been constant for at least min_run samples.
     """
     N = len(raw)
@@ -101,7 +102,7 @@ def extract(raw: np.ndarray, n_out: int, win_ms: int = 200,
         # the feature is invalid if the window [t-W, t] contains any dropout
         bad = (_rsum(m.astype(np.float64), w) > 0)[::DECIM][:n_out]
         if causal:
-            bad[: w // DECIM] = True  # first window not yet complete
+            bad[: -(-(w - 1) // DECIM)] = True  # first window not yet complete (rounded up)
         s = np.where(m, 0.0, s)
     if causal:
         a = 1.0 / (5 * FS_EMG)  # exponential average, tau = 5 s

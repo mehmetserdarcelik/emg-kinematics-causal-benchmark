@@ -40,6 +40,17 @@ def test_future_replacement():
                                rtol=0, atol=1e-9), f"W={W}, t*={t_star}: features depend on the future"
 
 
+def test_first_window_is_invalid():
+    """A feature is valid only if its window lies completely inside the recording (causal mode)."""
+    raw = _synthetic()
+    n_out = len(raw) // DECIM
+    for W in WINDOWS:
+        F = extract(raw, n_out, win_ms=W).reshape(n_out, raw.shape[1], -1)[:, 0]     # channel 0 has no dropouts
+        first = next(k for k in range(n_out) if k * DECIM + 1 >= W * 2)     # W * 2 samples at 2 kHz
+        assert np.isnan(F[:first]).all(), f"W={W}: feature computed from an incomplete window"
+        assert np.isfinite(F[first:]).all(), f"W={W}: valid feature missing"
+
+
 def test_tcn_is_causal():
     """End-to-end check of the network: perturbing future inputs must not change earlier outputs."""
     import torch
@@ -59,5 +70,7 @@ def test_tcn_is_causal():
 if __name__ == "__main__":
     test_future_replacement()
     print("causality test passed for W =", WINDOWS)
+    test_first_window_is_invalid()
+    print("first-window test passed")
     test_tcn_is_causal()
     print("TCN end-to-end causality test passed")

@@ -5,3 +5,11 @@ results/extra/wsweep_parts/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# error traces of the fusion analysis (src/delay_schedule.py)
+results/delay_schedule/err/
+
+# journal formats written by src/fusion_figures.py
+paper_fusion/figures/*.eps
+paper_fusion/figures/*.tiff
+tmp/

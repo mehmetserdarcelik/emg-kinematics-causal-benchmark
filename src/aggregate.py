@@ -127,7 +127,7 @@ def cross(ds, vals, thr=0.01):
 
 
 def ridge_sweep():
-    sw = cat("k_checks_sweep/S*.csv")
+    sw = cat("k_checks_sweep/S[0-9]*.csv")
     rng = np.random.default_rng(0)
     summ, slope = [], []
     for c, j in J3:
