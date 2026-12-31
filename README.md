@@ -87,6 +87,6 @@ Code: MIT. Derived results (`results/`, `paper/`, `paper_fusion/`): CC BY-SA 4.0
 
 If you use this code, please cite the article (details will be added on publication), this archive and the dataset:
 
-M. S. Çelik, *Code and derived results: Delay-aware fusion of surface EMG and kinematic feedback for upper-limb velocity prediction*, Zenodo, 2026. https://doi.org/10.5281/zenodo.23590654 (all versions)
+M. S. Çelik, *Code and derived results: Delay-aware fusion of surface EMG and kinematic feedback for upper-limb velocity prediction*, Zenodo, 2026. https://doi.org/10.5281/zenodo.25845239 (version 2.0.0); https://doi.org/10.5281/zenodo.23590654 (all versions)
 
 L. Quesada, D. Verdel, O. Bruneau, B. Berret, M.-A. Amorim, N. Vignais, *A dataset for the investigation of upper limb torque prediction from EMG signals*, Zenodo, 2024. https://doi.org/10.5281/zenodo.11209324
